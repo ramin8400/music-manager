@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<title>Music Manager</title>
+
+<link rel="stylesheet" href="/static/style.css">
+
+</head>
+
+<body>
+
+<h1>🎵 Music Manager</h1>
+
+<form action="/download" method="post">
+
+<input
+type="text"
+name="url"
+placeholder="Paste YouTube URL">
+
+<button>
+
+Download
+
+</button>
+
+</form>
+
+<h2>Library</h2>
+
+<pre>
+
+{{ stats }}
+
+</pre>
+
+</body>
+
+</html>
