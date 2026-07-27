@@ -10,6 +10,7 @@ services:
       - "8181:8000"
 
     volumes:
+      - /mnt/media/music:/music
       - /var/run/docker.sock:/var/run/docker.sock
 
     environment:

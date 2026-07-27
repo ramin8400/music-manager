@@ -1,30 +1,26 @@
-from fastapi import FastAPI, Form
+from fastapi import FastAPI, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
-from fastapi.requests import Request
 
-import subprocess
-import docker
+from services.manager import MusicManager
+from fastapi.staticfiles import StaticFiles
 
-client = docker.from_env()
 
 app = FastAPI()
 
 templates = Jinja2Templates(directory="templates")
+music = MusicManager()
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
 
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request):
 
-    container = client.containers.get("beets")
-    result = container.exec_run("beet stats")
-    stats = result.output.decode()
-
     return templates.TemplateResponse(
         request=request,
         name="index.html",
         context={
-            "stats": stats,
+            "stats": music.stats(),
         },
     )
 
@@ -32,14 +28,6 @@ async def index(request: Request):
 @app.post("/download")
 async def download(url: str = Form(...)):
 
-    subprocess.run(
-        [
-            "music-add",
-            url,
-        ]
-    )
-
-    nav = client.containers.get("navidrome")
-    nav.exec_run("navidrome scan")
+    music.download(url)
 
     return RedirectResponse("/", status_code=303)
