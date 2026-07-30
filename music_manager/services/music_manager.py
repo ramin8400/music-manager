@@ -1,6 +1,6 @@
-from .downloader import Downloader
-from .beets import Beets
-from .navidrome import Navidrome
+from music_manager.services.downloader import Downloader
+from music_manager.services.beets import Beets
+from music_manager.services.navidrome import Navidrome
 
 
 class MusicManager:

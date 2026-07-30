@@ -1,16 +1,24 @@
+from pathlib import Path
+
 from fastapi import FastAPI, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from services.manager import MusicManager
-from fastapi.staticfiles import StaticFiles
+from music_manager.services.music_manager import MusicManager
 
+BASE_DIR = Path(__file__).resolve().parent
 
 app = FastAPI()
 
-templates = Jinja2Templates(directory="templates")
+templates = Jinja2Templates(directory=BASE_DIR / "templates")
 music = MusicManager()
-app.mount("/static", StaticFiles(directory="static"), name="static")
+
+app.mount(
+    "/static",
+    StaticFiles(directory=BASE_DIR / "static"),
+    name="static",
+)
 
 
 @app.get("/", response_class=HTMLResponse)

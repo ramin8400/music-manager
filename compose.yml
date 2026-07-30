@@ -12,6 +12,7 @@ services:
     volumes:
       - /mnt/media/music:/music
       - /var/run/docker.sock:/var/run/docker.sock
-
     environment:
       TZ: Asia/Kolkata
+      SPOTIFY_CLIENT_ID: 9e2bee0c8c064b4dafc17c0751f95fc6
+      SPOTIFY_CLIENT_SECRET: 035f632457cf4c7eb7d805a7cda58b95
