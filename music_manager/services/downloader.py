@@ -1,10 +1,11 @@
+from music_manager.models.download_candidate import DownloadCandidate
 import subprocess
 
 
 class Downloader:
     DOWNLOAD_DIR = "/music/downloads"
 
-    def download(self, url: str):
+    def download(self, candidate: DownloadCandidate):
 
         subprocess.run(
             [
@@ -16,7 +17,7 @@ class Downloader:
                 self.DOWNLOAD_DIR,
                 "-o",
                 "%(artist)s - %(title)s.%(ext)s",
-                url,
+                candidate.url,
             ],
             check=True,
         )

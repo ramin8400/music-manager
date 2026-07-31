@@ -27,6 +27,5 @@ class YouTubeProvider(Provider):
         return Track(
             title=data.get("title", ""),
             artists=[data.get("uploader", "Unknown")],
-            youtube_id=data.get("id"),
             source_url=url,
         )

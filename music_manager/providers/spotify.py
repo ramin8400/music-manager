@@ -45,6 +45,5 @@ class SpotifyProvider(Provider):
             album=album,
             artwork=artwork,
             year=year,
-            youtube_id=match["videoId"],
             source_url=url,
         )

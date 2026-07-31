@@ -19,6 +19,5 @@ class YTMusicProvider(Provider):
         return Track(
             title=song["title"],
             artists=[song["author"]],
-            youtube_id=video_id,
             source_url=url,
         )
