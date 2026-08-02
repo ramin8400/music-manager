@@ -19,6 +19,6 @@ class MusicManager:
     def download(self, url: str):
         track = self.registry.resolve(url)
         candidate = self.resolver.resolve(track)
-        self.downloader.download(candidate)
-        self.beets.import_downloads()
+        track.audio_path = str(self.downloader.download(candidate))
+        self.beets.import_file(track.audio_path)
         self.navidrome.scan()

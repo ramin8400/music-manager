@@ -8,6 +8,9 @@ class Track:
 
     album: str | None = None
     year: int | None = None
+
+    track_number: int | None = None
+
     artwork: str | None = None
 
     source_url: str | None = None

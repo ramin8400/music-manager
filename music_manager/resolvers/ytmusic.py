@@ -9,7 +9,18 @@ class YTMusicResolver:
         self.ytmusic = YTMusic()
 
     def resolve(self, track: Track) -> DownloadCandidate:
-        query = " ".join(track.artists) + " " + track.title
+        # Direct YouTube URL: don't search again
+        if track.source_url:
+            return DownloadCandidate(
+                url=track.source_url,
+                title=track.title,
+                artist=", ".join(track.artists),
+                confidence=1.0,
+                album=track.album,
+                year=track.year,
+            )
+
+        query = f"{' '.join(track.artists)} {track.title}"
 
         results = self.ytmusic.search(query, filter="songs")
 
@@ -20,6 +31,9 @@ class YTMusicResolver:
 
         return DownloadCandidate(
             url=f"https://www.youtube.com/watch?v={best['videoId']}",
-            title=best["title"],
+            title=track.title,
+            artist=", ".join(track.artists),
             confidence=1.0,
+            album=track.album,
+            year=track.year,
         )

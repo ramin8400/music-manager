@@ -10,8 +10,8 @@ class Beets:
         result = self.container.exec_run("beet stats")
         return result.output.decode()
 
-    def import_downloads(self):
-        result = self.container.exec_run("beet import -q -s /music/downloads")
+    def import_file(self, path: str):
+        result = self.container.exec_run(["beet", "import", "-q", "-s", path])
 
         print("Exit:", result.exit_code)
         print(result.output.decode())
