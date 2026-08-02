@@ -2,6 +2,7 @@ from ytmusicapi import YTMusic
 
 from music_manager.models.track import Track
 from music_manager.models.download_candidate import DownloadCandidate
+from music_manager.exceptions import ResolutionError
 
 
 class YTMusicResolver:
@@ -25,7 +26,7 @@ class YTMusicResolver:
         results = self.ytmusic.search(query, filter="songs")
 
         if not results:
-            raise ValueError("No download source found")
+            raise ResolutionError(f"No YouTube Music result found for '{track.title}'")
 
         best = results[0]
 

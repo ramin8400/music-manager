@@ -1,4 +1,5 @@
 import docker
+from music_manager.exceptions import BeetsImportError
 
 
 class Beets:
@@ -13,5 +14,5 @@ class Beets:
     def import_file(self, path: str):
         result = self.container.exec_run(["beet", "import", "-q", "-s", path])
 
-        print("Exit:", result.exit_code)
-        print(result.output.decode())
+        if result.exit_code != 0:
+            raise BeetsImportError(result.output.decode())

@@ -2,29 +2,35 @@ from pathlib import Path
 import subprocess
 
 from music_manager.models.download_candidate import DownloadCandidate
+from subprocess import CalledProcessError
+from music_manager.exceptions import DownloadError
 
 
 class Downloader:
     DOWNLOAD_DIR = Path("/music/downloads")
 
     def download(self, candidate: DownloadCandidate) -> Path:
-        result = subprocess.run(
-            [
-                "yt-dlp",
-                "--extract-audio",
-                "--embed-metadata",
-                "--embed-thumbnail",
-                "--print",
-                "after_move:filepath",
-                "-P",
-                str(self.DOWNLOAD_DIR),
-                "-o",
-                "%(artist)s - %(title)s.%(ext)s",
-                candidate.url,
-            ],
-            check=True,
-            capture_output=True,
-            text=True,
-        )
+        try:
+            result = subprocess.run(
+                [
+                    "yt-dlp",
+                    "--extract-audio",
+                    "--embed-metadata",
+                    "--embed-thumbnail",
+                    "--print",
+                    "after_move:filepath",
+                    "-P",
+                    str(self.DOWNLOAD_DIR),
+                    "-o",
+                    "%(artist)s - %(title)s.%(ext)s",
+                    candidate.url,
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+
+        except CalledProcessError as e:
+            raise DownloadError("yt-dlp download failed") from e
 
         return Path(result.stdout.strip())

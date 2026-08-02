@@ -6,6 +6,8 @@ from ytmusicapi import YTMusic
 
 from music_manager.models.track import Track
 from music_manager.providers.base import Provider
+from music_manager.exceptions import ProviderError
+from spotipy.exceptions import SpotifyException
 
 
 class SpotifyProvider(Provider):
@@ -23,7 +25,10 @@ class SpotifyProvider(Provider):
         return "open.spotify.com/track/" in url
 
     def resolve(self, url: str) -> Track:
-        track = self.spotify.track(url)
+        try:
+            track = self.spotify.track(url)
+        except SpotifyException as e:
+            raise ProviderError(f"Spotify error: {e}") from e
 
         title = track["name"]
         artists = [a["name"] for a in track["artists"]]
@@ -35,7 +40,7 @@ class SpotifyProvider(Provider):
         results = self.ytmusic.search(query, filter="songs")
 
         if not results:
-            raise ValueError("No YouTube Music match found")
+            raise ProviderError("Spotify API unavailable")
 
         match = results[0]
 
