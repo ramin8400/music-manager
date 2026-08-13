@@ -12,21 +12,34 @@ from spotipy.exceptions import SpotifyException
 
 class SpotifyProvider(Provider):
     def __init__(self):
-        self.spotify = spotipy.Spotify(
-            auth_manager=SpotifyClientCredentials(
-                client_id=os.environ["SPOTIFY_CLIENT_ID"],
-                client_secret=os.environ["SPOTIFY_CLIENT_SECRET"],
-            )
-        )
-
+        self.spotify = None
         self.ytmusic = YTMusic()
+
+    def _get_spotify(self):
+        if self.spotify is None:
+            try:
+                client_id = os.environ["SPOTIFY_CLIENT_ID"]
+                client_secret = os.environ["SPOTIFY_CLIENT_SECRET"]
+            except KeyError as e:
+                raise ProviderError(
+                    "Spotify credentials are not configured"
+                ) from e
+
+            self.spotify = spotipy.Spotify(
+                auth_manager=SpotifyClientCredentials(
+                    client_id=client_id,
+                    client_secret=client_secret,
+                )
+            )
+
+        return self.spotify
 
     def supports(self, url: str) -> bool:
         return "open.spotify.com/track/" in url
 
     def resolve(self, url: str) -> Track:
         try:
-            track = self.spotify.track(url)
+            track = self._get_spotify().track(url)
         except SpotifyException as e:
             raise ProviderError(f"Spotify error: {e}") from e
 
