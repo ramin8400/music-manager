@@ -1,41 +1,152 @@
 <!DOCTYPE html>
-
-<html>
+<html lang="en">
 
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Music Manager</title>
+    <title>Music Manager</title>
 
-<link rel="stylesheet" href="/static/style.css">
-
+    <link rel="stylesheet" href="/static/style.css">
 </head>
 
 <body>
 
-<h1>🎵 Music Manager</h1>
+    <main class="container">
 
-<form action="/download" method="post">
+        <header>
+            <h1>🎵 Music Manager</h1>
+            <p>Acquire music for your Navidrome library.</p>
+        </header>
 
-<input
-type="text"
-name="url"
-placeholder="Paste YouTube URL">
+        {% if success %}
+        <div class="success">
+            ✓ Download completed successfully.
+        </div>
+        {% endif %}
 
-<button>
+        <section class="card">
+            <h2>Add Music</h2>
 
-Download
+            <form id="search-form">
 
-</button>
+                <input type="search" id="search-input" placeholder="Search for a song or artist" autocomplete="off"
+                    required>
 
-</form>
+                <button type="submit">
+                    Search
+                </button>
 
-<h2>Library</h2>
+            </form>
 
-<pre>
+            <div id="search-results"></div>
 
-{{ stats }}
+            <hr>
 
-</pre>
+            <h3>Or paste a YouTube URL</h3>
+
+            <form action="/download" method="post">
+
+                <input type="url" name="url" placeholder="Paste a YouTube URL" required>
+
+                <button type="submit">
+                    Download
+                </button>
+
+            </form>
+        </section>
+
+        <section class="card">
+            <h2>Library</h2>
+
+            <pre>{{ stats }}</pre>
+        </section>
+
+    </main>
+
+    <script>
+        const searchForm = document.getElementById("search-form");
+        const searchInput = document.getElementById("search-input");
+        const searchResults = document.getElementById("search-results");
+
+        searchForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const query = searchInput.value.trim();
+
+            if (!query) {
+                return;
+            }
+
+            searchResults.innerHTML = "<p>Searching...</p>";
+
+            try {
+                const response = await fetch(
+                    `/search?q=${encodeURIComponent(query)}`
+                );
+
+                if (!response.ok) {
+                    throw new Error("Search failed");
+                }
+
+                const tracks = await response.json();
+
+                if (tracks.length === 0) {
+                    searchResults.innerHTML = "<p>No results found.</p>";
+                    return;
+                }
+
+                searchResults.innerHTML = tracks.map(track => `
+                    <div class="search-result">
+
+                        <div class="search-result-info">
+
+                            <strong>
+                                ${escapeHtml(track.title)}
+                            </strong>
+
+                            <span>
+                                ${escapeHtml(track.artists.join(", "))}
+                            </span>
+
+                            ${track.album
+                        ? `<small>${escapeHtml(track.album)}</small>`
+                        : ""
+                    }
+
+                        </div>
+
+                        <form action="/download" method="post">
+
+                            <input
+                                type="hidden"
+                                name="url"
+                                value="${escapeHtml(track.source_url)}"
+                            >
+
+                            <button type="submit">
+                                Add
+                            </button>
+
+                        </form>
+
+                    </div>
+                `).join("");
+
+            } catch (error) {
+                console.error(error);
+
+                searchResults.innerHTML =
+                    "<p>Unable to search right now.</p>";
+            }
+        });
+
+        function escapeHtml(value) {
+            const div = document.createElement("div");
+            div.textContent = value;
+            return div.innerHTML;
+        }
+    </script>
 
 </body>
 

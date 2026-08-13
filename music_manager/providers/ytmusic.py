@@ -21,3 +21,35 @@ class YTMusicProvider(Provider):
             artists=[song["author"]],
             source_url=url,
         )
+
+    def search(self, query: str, limit: int = 10) -> list[Track]:
+        results = self.api.search(
+            query,
+            filter="songs",
+            limit=limit,
+        )
+
+        tracks = []
+
+        for result in results:
+            artists = [
+                artist["name"]
+                for artist in result.get("artists", [])
+            ]
+
+            album = result.get("album")
+            album_name = album.get("name") if album else None
+
+            tracks.append(
+                Track(
+                    title=result.get("title", ""),
+                    artists=artists,
+                    album=album_name,
+                    source_url=(
+                        f"https://music.youtube.com/watch?v="
+                        f"{result['videoId']}"
+                    ),
+                )
+            )
+
+        return tracks

@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from fastapi import FastAPI, Form, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 import logging
@@ -34,11 +34,14 @@ app.mount(
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request):
 
+    success = request.query_params.get("success") == "1"
+
     return templates.TemplateResponse(
         request=request,
         name="index.html",
         context={
             "stats": music.stats(),
+            "success": success,
         },
     )
 
@@ -59,4 +62,23 @@ async def download(url: str = Form(...)):
         logger.exception("Unexpected error while downloading music")
         raise HTTPException(status_code=500, detail="Internal server error")
 
-    return RedirectResponse("/", status_code=303)
+    return RedirectResponse("/?success=1", status_code=303)
+
+@app.get("/search")
+async def search(q: str):
+    if not q.strip():
+        return []
+
+    tracks = music.search(q.strip(), limit=10)
+
+    return [
+        {
+            "title": track.title,
+            "artists": track.artists,
+            "album": track.album,
+            "year": track.year,
+            "artwork": track.artwork,
+            "source_url": track.source_url,
+        }
+        for track in tracks
+    ]

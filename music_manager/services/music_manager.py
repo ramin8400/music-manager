@@ -6,12 +6,19 @@ from music_manager.registry import ProviderRegistry
 
 
 class MusicManager:
-    def __init__(self):
-        self.registry = ProviderRegistry()
-        self.resolver = YTMusicResolver()
-        self.downloader = Downloader()
-        self.beets = Beets()
-        self.navidrome = Navidrome()
+    def __init__(
+        self,
+        registry=None,
+        resolver=None,
+        downloader=None,
+        beets=None,
+        navidrome=None,
+    ):
+        self.registry = registry or ProviderRegistry()
+        self.resolver = resolver or YTMusicResolver()
+        self.downloader = downloader or Downloader()
+        self.beets = beets or Beets()
+        self.navidrome = navidrome or Navidrome()
 
     def stats(self):
         return self.beets.stats()
@@ -22,3 +29,6 @@ class MusicManager:
         track.audio_path = str(self.downloader.download(candidate))
         self.beets.import_file(track.audio_path)
         self.navidrome.scan()
+
+    def search(self, query: str, limit: int = 10):
+        return self.registry.search(query, limit=limit)

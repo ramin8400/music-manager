@@ -7,3 +7,4 @@ mutagen
 ytmusicapi
 pytest
 spotipy
+httpx2

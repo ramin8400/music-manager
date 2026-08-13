@@ -2,7 +2,6 @@ from pathlib import Path
 import subprocess
 
 from music_manager.models.download_candidate import DownloadCandidate
-from subprocess import CalledProcessError
 from music_manager.exceptions import DownloadError
 
 
@@ -30,7 +29,19 @@ class Downloader:
                 text=True,
             )
 
-        except CalledProcessError as e:
+        except subprocess.CalledProcessError as e:
             raise DownloadError("yt-dlp download failed") from e
 
-        return Path(result.stdout.strip())
+        paths = [
+            Path(line.strip())
+            for line in result.stdout.splitlines()
+            if line.strip()
+        ]
+
+        for path in reversed(paths):
+            if path.is_file():
+                return path
+
+        raise DownloadError(
+            "yt-dlp completed but the downloaded file could not be found"
+        )
