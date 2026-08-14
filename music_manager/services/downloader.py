@@ -30,7 +30,11 @@ class Downloader:
             )
 
         except subprocess.CalledProcessError as e:
-            raise DownloadError("yt-dlp download failed") from e
+            error = (e.stderr or e.stdout or "").strip()
+
+            raise DownloadError(
+                f"yt-dlp download failed: {error}"
+            ) from e
 
         paths = [
             Path(line.strip())

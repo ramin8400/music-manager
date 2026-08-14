@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Add Music — Music Manager</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <main class="container">
+
+        <header>
+            <h1>🎵 Add Music</h1>
+            <p>Review the metadata before adding this track.</p>
+        </header>
+
+        <section class="card">
+
+            <h2>Confirm Metadata</h2>
+
+            <form action="/download" method="post">
+
+                <input type="hidden" name="url" value="{{ url }}">
+
+                <label for="title">
+                    Title
+                </label>
+
+                <input id="title" type="text" name="title" value="{{ title }}" required>
+
+                <label for="artist">
+                    Artist
+                </label>
+
+                <input id="artist" type="text" name="artist" value="{{ artist }}" required>
+
+                <label for="album">
+                    Album
+                </label>
+
+                <input id="album" type="text" name="album" value="{{ album }}">
+
+                <label for="year">
+                    Year
+                </label>
+
+                <input id="year" type="number" name="year" value="{{ year }}" min="1900" max="2100">
+
+                <div class="form-actions">
+
+                    <a href="/" class="secondary-button">
+                        Cancel
+                    </a>
+
+                    <button type="submit">
+                        Add to Library
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>

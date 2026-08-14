@@ -36,6 +36,10 @@ def test_music_manager_download_pipeline():
             calls.append(("downloader", resolved_candidate))
             return Path("/music/downloads/Cartoon - On & On.mp3")
 
+    class FakeTagger:
+        def tag(self, path, track):
+            calls.append(("tagger", path, track))
+
     class FakeBeets:
         def import_file(self, path):
             calls.append(("beets", path))
@@ -50,6 +54,7 @@ def test_music_manager_download_pipeline():
         downloader=FakeDownloader(),
         beets=FakeBeets(),
         navidrome=FakeNavidrome(),
+        tagger=FakeTagger(),
     )
 
     manager.download("https://www.youtube.com/watch?v=XsZZQPKLChY")
@@ -60,6 +65,7 @@ def test_music_manager_download_pipeline():
         "registry",
         "resolver",
         "downloader",
+        "tagger",
         "beets",
         "navidrome",
     ]

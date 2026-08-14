@@ -12,7 +12,14 @@ class FakeMusicManager:
     def stats(self):
         return "Tracks: 10"
 
-    def download(self, url):
+    def download(
+        self,
+        url,
+        title=None,
+        artist=None,
+        album=None,
+        year=None,
+    ):
         self.downloaded_url = url
 
 
@@ -62,12 +69,20 @@ def test_download():
     finally:
         app_module.music = original_music
 
+
 def test_download_provider_error():
     class FakeMusicManager:
         def stats(self):
             return "Tracks: 10"
 
-        def download(self, url):
+        def download(
+            self,
+            url,
+            title=None,
+            artist=None,
+            album=None,
+            year=None,
+        ):
             raise ProviderError("No provider found")
 
     import music_manager.app as app_module
@@ -88,12 +103,20 @@ def test_download_provider_error():
     finally:
         app_module.music = original_music
 
+
 def test_download_unexpected_error():
     class FakeMusicManager:
         def stats(self):
             return "Tracks: 10"
 
-        def download(self, url):
+        def download(
+            self,
+            url,
+            title=None,
+            artist=None,
+            album=None,
+            year=None,
+        ):
             raise RuntimeError("something broke")
 
     import music_manager.app as app_module
@@ -113,6 +136,7 @@ def test_download_unexpected_error():
         assert response.json() == {"detail": "Internal server error"}
     finally:
         app_module.music = original_music
+
 
 def test_index_success_message():
     class FakeMusicManager:
@@ -134,6 +158,7 @@ def test_index_success_message():
     finally:
         app_module.music = original_music
 
+
 def test_index_without_success_message():
     class FakeMusicManager:
         def stats(self):
@@ -153,6 +178,7 @@ def test_index_without_success_message():
         assert "Download completed successfully." not in response.text
     finally:
         app_module.music = original_music
+
 
 def test_search():
     class FakeMusicManager:
@@ -199,6 +225,7 @@ def test_search():
 
     finally:
         app_module.music = original_music
+
 
 def test_search_empty_query():
     class FakeMusicManager:
