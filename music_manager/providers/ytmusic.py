@@ -16,9 +16,17 @@ class YTMusicProvider(Provider):
 
         song = self.api.get_song(video_id)["videoDetails"]
 
+        thumbnail = None
+
+        thumbnails = song.get("thumbnail", {}).get("thumbnails", [])
+
+        if thumbnails:
+            thumbnail = thumbnails[-1].get("url")
+
         return Track(
             title=song["title"],
             artists=[song["author"]],
+            artwork=thumbnail,
             source_url=url,
         )
 
@@ -40,11 +48,19 @@ class YTMusicProvider(Provider):
             album = result.get("album")
             album_name = album.get("name") if album else None
 
+            thumbnail = None
+
+            thumbnails = result.get("thumbnails", [])
+
+            if thumbnails:
+                thumbnail = thumbnails[-1].get("url")
+
             tracks.append(
                 Track(
                     title=result.get("title", ""),
                     artists=artists,
                     album=album_name,
+                    artwork=thumbnail,
                     source_url=(
                         f"https://music.youtube.com/watch?v="
                         f"{result['videoId']}"

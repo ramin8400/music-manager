@@ -14,63 +14,77 @@
 
     <main class="container">
 
-        <header>
-            <h1>🎵 Music Manager</h1>
-            <p>Search, review metadata, and add music to your Navidrome library.</p>
+        <header class="page-header">
+            <div>
+                <h1>🎵 Music Manager</h1>
+                <p>Find music, review the metadata, then add it to your library.</p>
+            </div>
+
+            <div class="library-stats">
+                {{ stats }}
+            </div>
         </header>
+
 
         {% if success %}
         <div class="success">
-            ✓ Download completed successfully.
+            <span>✓</span>
+            <div>
+                <strong>Added to library</strong>
+                <small>The track was downloaded and processed successfully.</small>
+            </div>
         </div>
         {% endif %}
 
 
-        <!-- Search -->
-        <section class="card">
+        <section class="card search-card">
 
-            <div class="section-header">
+            <div class="section-heading">
                 <div>
                     <h2>Add Music</h2>
-                    <p>Search YouTube Music for a song or artist.</p>
+                    <p>Search for a track to find the correct source and metadata.</p>
                 </div>
             </div>
 
-            <form id="search-form">
+            <form id="search-form" class="search-form">
 
                 <div class="search-input-wrapper">
                     <span class="search-icon">⌕</span>
 
-                    <input type="search" id="search-input" placeholder="Search for a song or artist…" autocomplete="off"
-                        required>
+                    <input type="search" id="search-input" placeholder="Search artist, song, album..."
+                        autocomplete="off" required>
+
+                    <button type="button" id="clear-search" class="clear-search hidden" aria-label="Clear search">
+                        ×
+                    </button>
                 </div>
 
-                <button type="submit" id="search-button">
+                <button type="submit" class="primary-button">
                     Search
                 </button>
 
             </form>
 
+
             <div id="search-results"></div>
 
-        </section>
+
+            <div class="url-divider">
+                <span>or</span>
+            </div>
 
 
-        <!-- URL fallback -->
-        <section class="card secondary-card">
+            <form action="/download" method="post" class="url-form">
 
-            <h3>Have a YouTube URL?</h3>
+                <div>
+                    <label for="youtube-url">Already have a YouTube URL?</label>
 
-            <p class="muted">
-                You can also add music directly from a YouTube or YouTube Music URL.
-            </p>
+                    <input type="url" id="youtube-url" name="url" placeholder="https://www.youtube.com/watch?v=..."
+                        required>
+                </div>
 
-            <form action="/download" method="post">
-
-                <input type="url" name="url" placeholder="https://music.youtube.com/watch?v=…" required>
-
-                <button type="submit">
-                    Add URL
+                <button type="submit" class="secondary-button">
+                    Download
                 </button>
 
             </form>
@@ -78,13 +92,12 @@
         </section>
 
 
-        <!-- Library stats -->
-        <section class="card">
+        <section class="card library-card">
 
-            <div class="section-header">
+            <div class="section-heading">
                 <div>
                     <h2>Library</h2>
-                    <p>Your current music library status.</p>
+                    <p>Your current music library.</p>
                 </div>
             </div>
 
@@ -95,7 +108,7 @@
     </main>
 
 
-    <!-- Metadata review modal -->
+    <!-- Metadata editor modal -->
     <div id="metadata-modal" class="modal hidden">
 
         <div class="modal-backdrop"></div>
@@ -105,12 +118,9 @@
             <div class="modal-header">
 
                 <div>
-                    <span class="modal-eyebrow">Review before adding</span>
-                    <h2>Music Metadata</h2>
-                    <p>
-                        Check and edit the information before adding this song
-                        to your library.
-                    </p>
+                    <span class="modal-eyebrow">Before downloading</span>
+                    <h2>Review Metadata</h2>
+                    <p>Check and edit the information that will be added to your library.</p>
                 </div>
 
                 <button type="button" class="close-button" id="close-modal" aria-label="Close">
@@ -120,35 +130,25 @@
             </div>
 
 
-            <!-- Selected track preview -->
-            <div class="selected-track">
+            <div class="metadata-preview">
 
-                <div class="selected-artwork-wrapper">
-
-                    <img id="metadata-artwork" class="selected-artwork" src="" alt="">
-
-                    <div id="metadata-artwork-placeholder" class="artwork-placeholder">
-                        ♪
-                    </div>
-
+                <div class="metadata-artwork" id="metadata-artwork">
+                    <span>♪</span>
                 </div>
 
-                <div class="selected-track-info">
+                <div class="metadata-preview-info">
 
-                    <strong id="preview-title">
-                        Selected track
-                    </strong>
+                    <h3 id="preview-title">Unknown title</h3>
 
-                    <span id="preview-artist">
-                        —
-                    </span>
+                    <p id="preview-artist">Unknown artist</p>
+
+                    <small id="preview-album">Unknown album</small>
 
                 </div>
 
             </div>
 
 
-            <!-- Metadata form -->
             <form id="metadata-form" action="/download" method="post">
 
                 <input type="hidden" name="url" id="metadata-url">
@@ -156,21 +156,19 @@
 
                 <div class="form-grid">
 
-                    <label class="full-width">
+                    <label>
                         <span>Title</span>
 
                         <input type="text" name="title" id="metadata-title" required>
                     </label>
 
 
-                    <label class="full-width">
+                    <label>
                         <span>Artist</span>
 
                         <input type="text" name="artist" id="metadata-artist" required>
 
-                        <small>
-                            Separate multiple artists with commas.
-                        </small>
+                        <small>Separate multiple artists with commas.</small>
                     </label>
 
 
@@ -190,15 +188,13 @@
                 </div>
 
 
-                <div class="source-info">
+                <div class="source-row">
 
-                    <span class="source-label">
-                        Source
-                    </span>
+                    <span>Source</span>
 
-                    <span id="metadata-source" class="source-url">
-                        —
-                    </span>
+                    <a href="#" id="metadata-source" target="_blank" rel="noopener noreferrer">
+                        Open in YouTube ↗
+                    </a>
 
                 </div>
 
@@ -209,7 +205,7 @@
                         Cancel
                     </button>
 
-                    <button type="submit" id="add-to-library-button">
+                    <button type="submit" class="primary-button">
                         Add to Library
                     </button>
 
@@ -224,72 +220,63 @@
 
     <script>
 
-        const searchForm =
-            document.getElementById("search-form");
-
-        const searchInput =
-            document.getElementById("search-input");
-
-        const searchButton =
-            document.getElementById("search-button");
-
-        const resultsContainer =
-            document.getElementById("search-results");
+        const searchForm = document.getElementById("search-form");
+        const searchInput = document.getElementById("search-input");
+        const clearSearch = document.getElementById("clear-search");
+        const resultsContainer = document.getElementById("search-results");
 
 
-        const modal =
-            document.getElementById("metadata-modal");
-
-        const closeModalButton =
-            document.getElementById("close-modal");
-
-        const cancelModalButton =
-            document.getElementById("cancel-modal");
+        const modal = document.getElementById("metadata-modal");
+        const closeModalButton = document.getElementById("close-modal");
+        const cancelModalButton = document.getElementById("cancel-modal");
 
 
-        const metadataUrl =
-            document.getElementById("metadata-url");
+        const metadataUrl = document.getElementById("metadata-url");
+        const metadataTitle = document.getElementById("metadata-title");
+        const metadataArtist = document.getElementById("metadata-artist");
+        const metadataAlbum = document.getElementById("metadata-album");
+        const metadataYear = document.getElementById("metadata-year");
+        const metadataSource = document.getElementById("metadata-source");
 
-        const metadataTitle =
-            document.getElementById("metadata-title");
 
-        const metadataArtist =
-            document.getElementById("metadata-artist");
-
-        const metadataAlbum =
-            document.getElementById("metadata-album");
-
-        const metadataYear =
-            document.getElementById("metadata-year");
-
-        const metadataArtwork =
-            document.getElementById("metadata-artwork");
-
-        const metadataArtworkPlaceholder =
-            document.getElementById(
-                "metadata-artwork-placeholder"
-            );
-
-        const previewTitle =
-            document.getElementById("preview-title");
-
-        const previewArtist =
-            document.getElementById("preview-artist");
-
-        const metadataSource =
-            document.getElementById("metadata-source");
+        const previewTitle = document.getElementById("preview-title");
+        const previewArtist = document.getElementById("preview-artist");
+        const previewAlbum = document.getElementById("preview-album");
+        const metadataArtwork = document.getElementById("metadata-artwork");
 
 
         /*
-         * Open metadata editor
+         * Search input
          */
+
+        searchInput.addEventListener("input", () => {
+
+            clearSearch.classList.toggle(
+                "hidden",
+                !searchInput.value
+            );
+
+        });
+
+
+        clearSearch.addEventListener("click", () => {
+
+            searchInput.value = "";
+            clearSearch.classList.add("hidden");
+            searchInput.focus();
+
+        });
+
+
+        /*
+         * Metadata modal
+         */
+
         function openModal(track) {
 
-            metadataUrl.value =
-                track.source_url || "";
+            metadataUrl.value = track.source_url || "";
 
-            metadataTitle.value =
-                track.title || "";
+            metadataTitle.value = track.title || "";
 
             metadataArtist.value =
                 (track.artists || []).join(", ");
@@ -305,44 +292,31 @@
                 track.title || "Unknown title";
 
             previewArtist.textContent =
-                (track.artists || []).join(", ")
-                || "Unknown artist";
+                (track.artists || []).join(", ") ||
+                "Unknown artist";
+
+            previewAlbum.textContent =
+                track.album ||
+                "Unknown album";
 
 
-            metadataSource.textContent =
-                track.source_url || "Unknown source";
+            metadataSource.href =
+                track.source_url || "#";
 
 
-            /*
-             * Artwork
-             */
             if (track.artwork) {
 
-                metadataArtwork.src =
-                    track.artwork;
-
-                metadataArtwork.alt =
-                    track.title || "Album artwork";
-
-                metadataArtwork.classList.add("visible");
-
-                metadataArtworkPlaceholder.classList.add(
-                    "hidden"
-                );
+                metadataArtwork.innerHTML = `
+                    <img
+                        src="${escapeHtml(track.artwork)}"
+                        alt=""
+                    >
+                `;
 
             } else {
 
-                metadataArtwork.src = "";
+                metadataArtwork.innerHTML = "<span>♪</span>";
 
-                metadataArtwork.alt = "";
-
-                metadataArtwork.classList.remove(
-                    "visible"
-                );
-
-                metadataArtworkPlaceholder.classList.remove(
-                    "hidden"
-                );
             }
 
 
@@ -350,22 +324,20 @@
 
             document.body.classList.add("modal-open");
 
+
             setTimeout(() => {
                 metadataTitle.focus();
             }, 50);
+
         }
 
 
-        /*
-         * Close metadata editor
-         */
         function closeModal() {
 
             modal.classList.add("hidden");
 
-            document.body.classList.remove(
-                "modal-open"
-            );
+            document.body.classList.remove("modal-open");
+
         }
 
 
@@ -389,9 +361,6 @@
             );
 
 
-        /*
-         * Escape closes modal
-         */
         document.addEventListener(
             "keydown",
             (event) => {
@@ -410,47 +379,40 @@
         /*
          * Search
          */
+
         searchForm.addEventListener(
             "submit",
             async (event) => {
 
                 event.preventDefault();
 
+
                 const query =
                     searchInput.value.trim();
+
 
                 if (!query) {
                     return;
                 }
 
 
-                searchButton.disabled = true;
-
-                searchButton.textContent =
-                    "Searching…";
-
-
                 resultsContainer.innerHTML = `
-                    <div class="search-status loading">
+                    <div class="search-status">
                         <div class="spinner"></div>
-                        Searching for
-                        <strong>${escapeHtml(query)}</strong>
+                        <span>Searching for music...</span>
                     </div>
                 `;
 
 
                 try {
 
-                    const response =
-                        await fetch(
-                            `/search?q=${encodeURIComponent(query)}`
-                        );
+                    const response = await fetch(
+                        `/search?q=${encodeURIComponent(query)}`
+                    );
 
 
                     if (!response.ok) {
-                        throw new Error(
-                            `Search failed: ${response.status}`
-                        );
+                        throw new Error("Search failed");
                     }
 
 
@@ -461,175 +423,31 @@
                     if (!results.length) {
 
                         resultsContainer.innerHTML = `
-                            <div class="search-status">
-                                No results found.
-                                Try a different search.
+                            <div class="search-status empty">
+                                <div class="empty-icon">♫</div>
+                                <strong>No results found</strong>
+                                <span>Try a different artist or song.</span>
                             </div>
                         `;
 
                         return;
+
                     }
 
 
-                    resultsContainer.innerHTML = "";
-
-
-                    results.forEach(
-                        (track) => {
-
-                            const result =
-                                document.createElement(
-                                    "div"
-                                );
-
-                            result.className =
-                                "search-result";
-
-
-                            const artwork =
-                                track.artwork
-                                    ? `
-                                        <img
-                                            class="result-artwork"
-                                            src="${escapeHtml(track.artwork)}"
-                                            alt=""
-                                            loading="lazy"
-                                        >
-                                      `
-                                    : `
-                                        <div class="result-artwork-placeholder">
-                                            ♪
-                                        </div>
-                                      `;
-
-
-                            const artists =
-                                (track.artists || [])
-                                    .join(", ");
-
-
-                            const album =
-                                track.album
-                                    ? `
-                                        <span class="result-album">
-                                            ${escapeHtml(track.album)}
-                                        </span>
-                                      `
-                                    : "";
-
-
-                            const year =
-                                track.year
-                                    ? `
-                                        <span class="result-year">
-                                            ${escapeHtml(track.year)}
-                                        </span>
-                                      `
-                                    : "";
-
-
-                            result.innerHTML = `
-
-                                <div class="result-main">
-
-                                    ${artwork}
-
-                                    <div class="search-result-info">
-
-                                        <strong>
-                                            ${escapeHtml(
-                                track.title ||
-                                "Unknown title"
-                            )}
-                                        </strong>
-
-                                        <span class="result-artists">
-                                            ${escapeHtml(
-                                artists ||
-                                "Unknown artist"
-                            )}
-                                        </span>
-
-                                        <div class="result-meta">
-                                            ${album}
-                                            ${year}
-                                        </div>
-
-                                    </div>
-
-                                </div>
-
-                                <button
-                                    type="button"
-                                    class="add-button"
-                                >
-                                    Select
-                                </button>
-
-                            `;
-
-
-                            result
-                                .querySelector(
-                                    ".add-button"
-                                )
-                                .addEventListener(
-                                    "click",
-                                    () => {
-                                        openModal(track);
-                                    }
-                                );
-
-
-                            /*
-                             * Clicking the card itself
-                             * also opens metadata review.
-                             */
-                            result.addEventListener(
-                                "click",
-                                (event) => {
-
-                                    if (
-                                        event.target.closest(
-                                            ".add-button"
-                                        )
-                                    ) {
-                                        return;
-                                    }
-
-                                    openModal(track);
-                                }
-                            );
-
-
-                            resultsContainer.appendChild(
-                                result
-                            );
-
-                        }
-                    );
+                    renderResults(results);
 
                 } catch (error) {
 
                     resultsContainer.innerHTML = `
                         <div class="search-status error">
-                            <strong>Unable to search right now.</strong>
-                            <br>
-                            Please try again.
+                            <strong>Unable to search</strong>
+                            <span>Please try again.</span>
                         </div>
                     `;
 
-                    console.error(
-                        "Search error:",
-                        error
-                    );
+                    console.error(error);
 
-                } finally {
-
-                    searchButton.disabled = false;
-
-                    searchButton.textContent =
-                        "Search";
                 }
 
             }
@@ -637,32 +455,159 @@
 
 
         /*
-         * Escape HTML before inserting API
-         * values into the page.
+         * Result cards
          */
+
+        function renderResults(results) {
+
+            resultsContainer.innerHTML = "";
+
+
+            const heading =
+                document.createElement("div");
+
+            heading.className = "results-heading";
+
+            heading.innerHTML = `
+                <strong>${results.length} result${results.length === 1 ? "" : "s"}</strong>
+                <span>Select a track to review its metadata.</span>
+            `;
+
+            resultsContainer.appendChild(heading);
+
+
+            const list =
+                document.createElement("div");
+
+            list.className = "results-list";
+
+
+            results.forEach((track) => {
+
+                const result =
+                    document.createElement("article");
+
+                result.className =
+                    "search-result";
+
+
+                const artwork =
+                    track.artwork
+                        ? `
+                            <img
+                                src="${escapeHtml(track.artwork)}"
+                                alt=""
+                                loading="lazy"
+                            >
+                        `
+                        : `
+                            <div class="artwork-placeholder">
+                                <span>♪</span>
+                            </div>
+                        `;
+
+
+                const artists =
+                    (track.artists || []).join(", ") ||
+                    "Unknown artist";
+
+
+                const album =
+                    track.album ||
+                    "Unknown album";
+
+
+                const year =
+                    track.year
+                        ? ` • ${escapeHtml(track.year)}`
+                        : "";
+
+
+                result.innerHTML = `
+
+                    <div class="result-artwork">
+                        ${artwork}
+                    </div>
+
+
+                    <div class="result-info">
+
+                        <h3>
+                            ${escapeHtml(
+                    track.title || "Unknown title"
+                )}
+                        </h3>
+
+                        <p>
+                            ${escapeHtml(artists)}
+                        </p>
+
+                        <small>
+                            ${escapeHtml(album)}${year}
+                        </small>
+
+                    </div>
+
+
+                    <div class="result-actions">
+
+                        ${track.source_url
+                        ? `
+                                    <a
+                                        class="youtube-button"
+                                        href="${escapeHtml(track.source_url)}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        ↗ YouTube
+                                    </a>
+                                `
+                        : ""
+                    }
+
+
+                        <button
+                            type="button"
+                            class="select-button"
+                        >
+                            Select
+                        </button>
+
+                    </div>
+
+                `;
+
+
+                result
+                    .querySelector(".select-button")
+                    .addEventListener(
+                        "click",
+                        () => openModal(track)
+                    );
+
+
+                list.appendChild(result);
+
+            });
+
+
+            resultsContainer.appendChild(list);
+
+        }
+
+
+        /*
+         * HTML escaping
+         */
+
         function escapeHtml(value) {
 
             return String(value)
-                .replaceAll(
-                    "&",
-                    "&amp;"
-                )
-                .replaceAll(
-                    "<",
-                    "&lt;"
-                )
-                .replaceAll(
-                    ">",
-                    "&gt;"
-                )
-                .replaceAll(
-                    '"',
-                    "&quot;"
-                )
-                .replaceAll(
-                    "'",
-                    "&#039;"
-                );
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#039;");
 
         }
 
